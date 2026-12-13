@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head>
+<html lang="zh-CN" data-reading-size="medium"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fffef9">
@@ -193,13 +193,9 @@ summary::marker{content:""}
 .jump nav a{display:flex;align-items:center;min-height:54px;border-bottom:1px solid var(--line);font-size:21px;line-height:1.4;font-weight:580;padding:.52em .12em}
 .jump a:last-child{border-bottom:none}
 .jump a:hover,.jump a:active{background:var(--sage)}
-.jump .active,.to-base,.jump[open] .resting,#enlarge:checked~.rail .to-big{display:none}
-.jump[open] .active,#enlarge:checked~.rail .to-base{display:inline}
-#enlarge:checked~.rail .sizecontrol{background:var(--pine);color:white;border-color:var(--pine)}
-#enlarge:focus-visible~.rail .sizecontrol{outline:3px solid var(--rust);outline-offset:3px}
+.jump .active,.to-base,.jump[open] .resting,
+.jump[open] .active,
 main {background:var(--paper);font-size:max(24px,1.5rem);line-height:1.72;color:var(--ink);max-width:var(--measure);padding:0 var(--edge) calc(2.2em + env(safe-area-inset-bottom,0px));margin:auto;overflow-wrap:break-word;word-wrap:break-word;line-break:strict;font-variant-numeric:tabular-nums}
-#enlarge:checked~main{font-size:max(32px,2rem)}
-#enlarge:checked~.rail .jump nav a{font-size:24px}
 .reading{max-width:33.7em;margin:auto}
 h1,h2,h3,h4{color:var(--deep);text-wrap:balance;line-height:1.42;font-weight:730}
 h1,h2,h3{font-family:var(--serif)}
@@ -277,7 +273,6 @@ h4+p{margin-top:.32em}
  .tools{gap:7px;min-height:62px;padding:7px var(--edge)}
  #start{padding-top:1.06em}
  h1{font-size:min(8.84vw,2em)}
- #enlarge:checked~main h1{font-size:1.36em}
  .answer{font-size:1.04em;padding:.6em .58em}
  .headline{margin-bottom:.63em}
  .art{margin:.99em 0 .96em}
@@ -316,7 +311,7 @@ h4+p{margin-top:.32em}
  @page{size:A4;margin:16mm}
  :root,body,main{background:white}
  .rail,.summary-access,.rtn,.back,.footlink,.return-line{display:none!important}
- main,body #enlarge:checked~main{font-size:19pt;margin:0;padding:0;max-width:none;line-height:1.6}
+ main,body
  .reading{max-width:none}
  #start{padding-top:0}
  .table-wrap{container-type:normal}
@@ -358,16 +353,11 @@ h4+p{margin-top:.32em}
 .tc11 td:last-child{letter-spacing:0}
 .dn i{font-style:normal}
 @media screen and (max-width:525px){
- #enlarge:checked~main #story .answer{font-size:1em}
- #enlarge:checked~main #story .answer br{display:none}
  .case .qty{white-space:normal}
  .calc b{line-height:1.58}
  .matrix6 td,.matrix6 th{overflow-wrap:anywhere}
 }
 @media screen and (max-width:360px){
- #enlarge:checked~main .headline{font-size:22px}
- #enlarge:checked~main .chline{flex-wrap:wrap;gap:.38em}
- #enlarge:checked~main .calc{font-size:1em;overflow-wrap:anywhere}
 }
 @media screen and (max-width:290px){
  .tools{flex-wrap:wrap;gap:.28em;justify-content:center}
@@ -380,9 +370,28 @@ h4+p{margin-top:.32em}
  #story .intro{font-size:20pt}
  #story .stage{margin-top:0}
 }
+
+.reading-size:not([hidden]){display:inline-flex;gap:6px;flex:none}
+.reading-size button{color:var(--pine);border:1px solid #aec4b6;background:var(--paper);font:inherit;min-width:56px;min-height:48px;border-radius:8px;padding:4px 8px;touch-action:manipulation}
+.reading-size button[aria-disabled=true]{opacity:.5;cursor:default}
+.reading-size button:focus-visible{outline:3px solid var(--rust);outline-offset:2px}
+@media screen {
+  html[data-reading-size=small] main {font-size:max(21px,1.3125rem);line-height:1.65}
+  html[data-reading-size=medium] main {font-size:max(24px,1.5rem);line-height:1.72}
+  html[data-reading-size=large] main {font-size:max(32px,2rem);line-height:1.75}
+  html[data-reading-size=large] .rail .jump nav a {font-size:24px}
+}
+@media screen and (max-width:525px) {
+  html[data-reading-size=large] main h1{font-size:1.36em}
+  html[data-reading-size=large] #story .answer{font-size:1em}
+  html[data-reading-size=large] #story .answer br{display:none}
+  html[data-reading-size=large] .headline{font-size:22px}
+  html[data-reading-size=large] .chline{flex-wrap:wrap;gap:.38em}
+  html[data-reading-size=large] .calc{font-size:1em;overflow-wrap:anywhere}
+}
+
 </style></head>
 <body>
-<input type="checkbox" class="summary-access" id="enlarge" aria-label="放大文字">
 <header class="rail" id="toolbar">
   <div class="tools">
     <details id="menu" class="jump">
@@ -397,9 +406,11 @@ h4+p{margin-top:.32em}
       </nav>
     </details>
     <span class="brand">园区食堂备餐方案</span>
-    <label class="sizecontrol" for="enlarge">
-      <span class="to-big">放大文字</span><span class="to-base">恢复字号</span>
-    </label>
+    <div class="reading-size" hidden role="group" aria-label="阅读字号">
+      <button type="button" id="reading-smaller">调小</button>
+      <button type="button" id="reading-larger">调大</button>
+      <span class="summary-access" id="reading-size-status" role="status"></span>
+    </div>
   </div>
 </header>
 <main>
@@ -976,8 +987,12 @@ h4+p{margin-top:.32em}
 </div></main><script>(function(){
   'use strict';
   const menu = document.getElementById('menu');
-  const size = document.getElementById('enlarge');
-  const changeSize = document.querySelector('.sizecontrol');
+  const controls = document.querySelector('.reading-size');
+  const smaller = document.getElementById('reading-smaller');
+  const larger = document.getElementById('reading-larger');
+  const announcement = document.getElementById('reading-size-status');
+  const sizes = ['small','medium','large'], labels = ['小','中','大'];
+  let current = 1;
   const menuToggle = menu.querySelector('summary');
   const bar = document.getElementById('toolbar');
   const main = document.querySelector('main');
@@ -1004,18 +1019,27 @@ h4+p{margin-top:.32em}
       if(n.tagName === 'DETAILS' && n !== menu) n.open = true;
     }
   }
-  changeSize.addEventListener('click', function(){
+  function chooseSize(i) {
+    if (i < 0 || i >= sizes.length || i === current) return;
     menu.open = false;
     keepPosition();
-  });
-  size.addEventListener('keydown',function(e){ if (e.key===' ') keepPosition(); });
-  size.addEventListener('change', function(){
+    current = i;
+    document.documentElement.dataset.readingSize = sizes[i];
+    syncSize();
     if (held && held.node.isConnected) {
-      const change = held.node.getBoundingClientRect().top - held.y;
-      window.scrollBy(0,change);
+      window.scrollBy(0, held.node.getBoundingClientRect().top - held.y);
       held = null;
     }
-  });
+  }
+  function syncSize() {
+    smaller.setAttribute('aria-disabled', String(current === 0));
+    larger.setAttribute('aria-disabled', String(current === sizes.length - 1));
+    announcement.textContent = '当前字号：' + labels[current];
+  }
+  smaller.addEventListener('click', function(){ chooseSize(current - 1); });
+  larger.addEventListener('click', function(){ chooseSize(current + 1); });
+  syncSize();
+  controls.hidden = false;
   document.addEventListener('click',function(e){
     const link=e.target.closest('a[href^="#"]');
     if(link){
