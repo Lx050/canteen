@@ -1003,8 +1003,8 @@ h4+p{margin-top:.32em}
   const smaller = document.getElementById('reading-smaller');
   const larger = document.getElementById('reading-larger');
   const announcement = document.getElementById('reading-size-status');
-  const sizes = [20,22,24,26,28,30,32,34,36];
-  let current = 2;
+  const sizes = Array.from({length:29}, (_, i) => 20 + i);
+  let current = sizes.indexOf(24);
   const menuToggle = menu.querySelector('summary');
   const bar = document.getElementById('toolbar');
   const main = document.querySelector('main');
