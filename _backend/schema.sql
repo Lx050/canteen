@@ -1,0 +1,12 @@
+CREATE TABLE IF NOT EXISTS meals (
+ day TEXT PRIMARY KEY, menu TEXT NOT NULL, cutoff TEXT NOT NULL, hold TEXT NOT NULL,
+ capacity INTEGER NOT NULL, invite TEXT NOT NULL, created TEXT NOT NULL,
+ made INTEGER, walk INTEGER, missed INTEGER, waste INTEGER, wait INTEGER, minutes INTEGER,
+ note TEXT, closed TEXT
+);
+CREATE TABLE IF NOT EXISTS bookings (
+ day TEXT NOT NULL REFERENCES meals(day), person TEXT NOT NULL, ticket TEXT NOT NULL,
+ first_at TEXT NOT NULL, booked TEXT NOT NULL, cancelled TEXT, picked TEXT,
+ cancels INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(day,person), UNIQUE(day,ticket)
+);
+CREATE TABLE IF NOT EXISTS shifts (id INTEGER PRIMARY KEY CHECK(id=1), digest TEXT NOT NULL, expires INTEGER NOT NULL);
