@@ -193,8 +193,8 @@ summary::marker{content:""}
 .jump nav a{display:flex;align-items:center;min-height:54px;border-bottom:1px solid var(--line);font-size:21px;line-height:1.4;font-weight:580;padding:.52em .12em}
 .jump a:last-child{border-bottom:none}
 .jump a:hover,.jump a:active{background:var(--sage)}
-.jump .active,.to-base,.jump[open] .resting,
-.jump[open] .active,
+.jump:not([open]) summary .active,.jump[open] summary .resting{display:none}
+.jump summary .active,.jump summary .resting{padding:0;margin:0;background:none;color:inherit;border:0;white-space:nowrap}
 main {background:var(--paper);font-size:max(24px,1.5rem);line-height:1.72;color:var(--ink);max-width:var(--measure);padding:0 var(--edge) calc(2.2em + env(safe-area-inset-bottom,0px));margin:auto;overflow-wrap:break-word;word-wrap:break-word;line-break:strict;font-variant-numeric:tabular-nums}
 .reading{max-width:33.7em;margin:auto}
 h1,h2,h3,h4{color:var(--deep);text-wrap:balance;line-height:1.42;font-weight:730}
@@ -376,9 +376,11 @@ h4+p{margin-top:.32em}
 .reading-size button[aria-disabled=true]{opacity:.5;cursor:default}
 .reading-size button:focus-visible{outline:3px solid var(--rust);outline-offset:2px}
 @media screen {
-  html[data-reading-size=small] main {font-size:max(21px,1.3125rem);line-height:1.65}
-  html[data-reading-size=medium] main {font-size:max(24px,1.5rem);line-height:1.72}
-  html[data-reading-size=large] main {font-size:max(32px,2rem);line-height:1.75}
+  
+  
+  
+  html[data-reading-size] main{font-size:var(--reading-zoom,1.5rem);line-height:1.72}
+  html[data-reading-size=large] main{line-height:1.75}
   html[data-reading-size=large] .rail .jump nav a {font-size:24px}
 }
 @media screen and (max-width:525px) {
@@ -390,12 +392,22 @@ h4+p{margin-top:.32em}
   html[data-reading-size=large] .calc{font-size:1em;overflow-wrap:anywhere}
 }
 
+
+@media screen {
+  .jump summary{box-sizing:border-box;inline-size:88px;min-inline-size:88px;min-width:88px;min-height:48px;gap:6px;padding:4px 8px;white-space:nowrap;font-size:16px}
+  .jump summary::after{width:7px;height:7px;flex:none}
+  .reading-size button{font-size:16px;white-space:nowrap}
+}
+@media screen and (max-width:420px){
+  .tools{flex-wrap:nowrap;justify-content:space-between;gap:6px;padding-inline:10px}
+  .reading-size{gap:5px}
+}
 </style></head>
 <body>
 <header class="rail" id="toolbar">
   <div class="tools">
     <details id="menu" class="jump">
-      <summary><span class="resting">看目录</span><span class="active">收起目录</span></summary>
+      <summary><span class="resting">看目录</span><span class="active">收起</span></summary>
       <nav aria-label="页内目录">
         <a href="#start">回到开头</a>
         <a href="#week1">头一周，记什么</a>
@@ -991,8 +1003,8 @@ h4+p{margin-top:.32em}
   const smaller = document.getElementById('reading-smaller');
   const larger = document.getElementById('reading-larger');
   const announcement = document.getElementById('reading-size-status');
-  const sizes = ['small','medium','large'], labels = ['小','中','大'];
-  let current = 1;
+  const sizes = [20,22,24,26,28,30,32,34,36];
+  let current = 2;
   const menuToggle = menu.querySelector('summary');
   const bar = document.getElementById('toolbar');
   const main = document.querySelector('main');
@@ -1024,7 +1036,8 @@ h4+p{margin-top:.32em}
     menu.open = false;
     keepPosition();
     current = i;
-    document.documentElement.dataset.readingSize = sizes[i];
+    document.documentElement.dataset.readingSize = sizes[i] >= 30 ? "large" : "medium";
+    document.documentElement.style.setProperty("--reading-zoom", (sizes[i] / 16) + "rem");
     syncSize();
     if (held && held.node.isConnected) {
       window.scrollBy(0, held.node.getBoundingClientRect().top - held.y);
@@ -1034,7 +1047,7 @@ h4+p{margin-top:.32em}
   function syncSize() {
     smaller.setAttribute('aria-disabled', String(current === 0));
     larger.setAttribute('aria-disabled', String(current === sizes.length - 1));
-    announcement.textContent = '当前字号：' + labels[current];
+    announcement.textContent = '阅读字号，第 ' + (current + 1) + ' 档，共 ' + sizes.length + ' 档';
   }
   smaller.addEventListener('click', function(){ chooseSize(current - 1); });
   larger.addEventListener('click', function(){ chooseSize(current + 1); });
