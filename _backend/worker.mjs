@@ -10,9 +10,30 @@ function page(title,body,status=200,cookie=''){
  return new Response(`<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)} · 园区食堂</title><style>
 *{box-sizing:border-box}body{margin:0;background:#f4f4eb;color:#1c3029;font:22px/1.65 system-ui,"PingFang SC",sans-serif;overflow-wrap:anywhere}main{margin:auto;max-width:720px;min-height:100vh;padding:30px clamp(18px,5vw,42px) 64px;background:#fffef8}header{font-weight:650;color:#235644;border-left:5px solid #b66b33;padding-left:12px;line-height:1.3}h1,h2{color:#113f34;line-height:1.35;text-wrap:balance}h1{font-size:1.55em;margin:24px 0}h2{font-size:1.19em;margin:1.35em 0 .4em}p{margin:.6em 0}section{padding:18px;background:#e8f2e9;border-radius:10px;margin:20px 0}aside{background:#fff0d9;color:#743714;padding:14px;margin:18px 0;border-left:4px solid #ad612d}.num{font:bold 2.4em/1.3 ui-monospace,monospace;letter-spacing:.07em;color:#104437;text-align:center}small{display:block;color:#415c50;font-size:19px}button,.btn{display:block;width:100%;padding:14px 10px;text-align:center;line-height:1.4;font-family:inherit;font-size:22px;font-weight:bold;color:white;background:#124c40;border:0;border-radius:9px;cursor:pointer;margin:18px 0;text-decoration:none;min-height:56px}button:disabled{opacity:.6}.alt{background:#e1eee5;color:#164738}.danger{color:#833313;background:#f9eadb}a{color:#13483d}input,textarea{max-width:100%;min-width:0;width:100%;font:inherit;padding:10px 12px;border:1px solid #809488;border-radius:6px;color:#162c25;background:white;display:block}label{display:block;margin:14px 0}summary{cursor:pointer;padding:14px 0;font-weight:bold;color:#194c40}details{border-top:1px solid #bdcec3;margin-top:18px}dl{margin:0}dl div{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:8px 0;border-bottom:1px solid #ccdad0}dd{margin:0;font-weight:bold;color:#114538}form{margin:0}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ac602f}textarea{font-size:18px}strong{color:#104437}
 </style><main><header>园区食堂　·　早餐</header><h1>${esc(title)}</h1>${body}</main><script>
-document.querySelectorAll("form").forEach(f=>f.onsubmit=()=>{if(f.dataset.confirm&&!confirm(f.dataset.confirm))return false;f.querySelector("button").disabled=true})
+document.querySelectorAll("form").forEach(f=>f.onsubmit=()=>{if(f.dataset.confirm&&!confirm(f.dataset.confirm))return false;const submit=f.querySelector("button:not([type]), button[type=submit]");if(submit)submit.disabled=true})
 window.onpageshow=e=>{if(e.persisted)location.reload()}
 const clip=document.querySelector('#copy');if(clip)clip.onclick=async()=>{let a=document.querySelector('textarea');try{await navigator.clipboard.writeText(a.value);clip.textContent='已复制，可粘贴到微信群'}catch{a.select();clip.textContent='请长按上面的文字复制'}}
+const menuField=document.querySelector('#breakfast-menu'), voice=document.querySelector('#menu-voice');
+if(menuField&&voice){
+ const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+ const note=document.querySelector('#menu-voice-status');
+ let listen=null;
+ function fallback(){note.textContent='请点菜单框，在手机键盘上点麦克风。说完先看一遍文字，再发布。';menuField.focus();}
+ voice.onclick=async()=>{
+  if(listen)return;
+  if(typeof Speech!=='function'||typeof Speech.available!=='function'){fallback();return;}
+  voice.disabled=true;
+  try {
+   if(await Speech.available({langs:['zh-CN'],processLocally:true})!=='available'){fallback();return;}
+   const r=new Speech();r.lang='zh-CN';r.processLocally=true;r.continuous=false;r.interimResults=false;listen=r;
+   let failed=false;
+   r.onresult=e=>{const words=Array.from(e.results,x=>x[0].transcript).join('');const joined=[menuField.value.trim(),words.trim()].filter(Boolean).join('，');menuField.value=joined.slice(0,140);note.textContent=joined.length>140?'菜单最多 140 字，请删掉不需要的文字再发布。':'已写进菜单。请核对菜名、价格和地点，再发布。';};
+   r.onerror=()=>{failed=true;fallback();};
+   r.onend=()=>{listen=null;voice.disabled=false;if(!failed&&note.textContent==='正在听，说完稍等一下。')note.textContent='没听清，请再试一次或用键盘语音。';};
+   r.start();note.textContent='正在听，说完稍等一下。';
+  }catch{listen=null;fallback();}finally{if(!listen)voice.disabled=false;}
+ };
+}
 if(location.hash.length===33){const i=document.querySelector('[name=invite]');if(i&&/^[a-f0-9]+$/.test(location.hash.slice(1))){i.value=location.hash.slice(1);i.parentElement.hidden=true;i.parentElement.style.display='none'}}
 </script></html>`,{status,headers:{...head,'Content-Type':'text/html;charset=UTF-8',...(cookie?{'Set-Cookie':cookie}:{})}})
 }
@@ -94,7 +115,7 @@ async function handle(req,env){
  }
  const a=await receipt(today,await hash(token+day)),b=await receipt(m,person)
  const canceled=m&&!b&&await one('SELECT 1 FROM bookings WHERE day=? AND person=? AND cancelled IS NOT NULL',next,person)
- const offer=!m?'<h2>明早的菜单还没发</h2><p>食堂发到群里后，再从群里打开就行。</p>':info(m)+(now>=m.cutoff?'明早的预约已截止。':m.reserved>=m.capacity?'已约满，可到窗口问问当天余量。':form('reserve',hidden('day',next)+input('请从群里的完整链接打开，或填链接中 # 后的邀请码','invite','text','','required maxlength="32" autocomplete="off"')+'<small>每人一份，班组已代报请勿重复。仅记录匿名预约号、日期及领取情况，用于备餐统计。请用同一浏览器查取餐号。</small>','明早给我留一份'))
+ const offer=!m?'<h2>明早的菜单还没发</h2><p>食堂发到群里后，再从群里打开就行。</p>':info(m)+(now>=m.cutoff?'明早的预约已截止。':m.reserved>=m.capacity?'已约满，可到窗口问问当天余量。':form('reserve',hidden('day',next)+input('请优先从群里的完整预约链接打开；备用：输入预约码','invite','text','','required maxlength="32" autocomplete="off"')+'<small>每人一份，班组已代报请勿重复。仅记录匿名预约号、日期及领取情况，用于备餐统计。请用同一浏览器查取餐号。</small>','明早给我留一份'))
  return page('我的早餐',a+(b||((canceled?'<aside>已取消明早的预约。</aside>':'')+offer)),200,set)
  }
  if(path==='/admin/export')return csv((await q(report+' GROUP BY m.day ORDER BY m.day DESC').all()).results)
@@ -120,15 +141,15 @@ async function handle(req,env){
  let html=link('/admin/kitchen','今天取餐和收摊登记')
  if(tomorrow){
  html+=info(tomorrow)+stats(tomorrow)
- if(now<tomorrow.cutoff)html+='<h2>发给员工</h2><textarea readonly rows="5">'+esc(next+' 早餐　'+tomorrow.menu+'\n今天 '+tomorrow.cutoff.slice(-5)+' 前预约，明早留到 '+tomorrow.hold.slice(-5)+'。\n'+url.origin+'/order#'+tomorrow.invite)+'</textarea><button id="copy">复制群通知</button><small>请只发到园区内部群，拿到链接的人可以预约。</small>'
+ if(now<tomorrow.cutoff)html+='<h2>发给员工</h2><textarea readonly rows="5">'+esc(next+' 早餐　'+tomorrow.menu+'\n今天 '+tomorrow.cutoff.slice(-5)+' 前预约，明早留到 '+tomorrow.hold.slice(-5)+'。\n'+url.origin+'/order#'+tomorrow.invite)+'</textarea><button id="copy">复制群通知</button><small>直接复制整条通知发到园区群。不用抄邀请码，也不用改链接。</small>'
  else html+='<aside>预约已截止。请按有效预约留餐，另按以往客流备料。</aside>'
  }
  if(!tomorrow||!tomorrow.reserved&&!tomorrow.cancels){
- const edit='<p>用餐日期　'+next+'</p>'+form('publish',hidden('day',next)+input('菜单、价格和取餐地点','menu','text',tomorrow?.menu,'required maxlength="140" placeholder="请填写实际供应内容"')+input('最多能留几份','capacity','number',tomorrow?.capacity,'required min="1" max="2000"')+input('今晚几点截止','until','time',tomorrow?.cutoff.slice(-5)||'20:00')+input('明早留到几点','hold','time',tomorrow?.hold.slice(-5)||'08:30')+'<small>北京时间。有人报餐后不能再修改。发布后请将群通知发给员工。</small>','发布明早菜单','确认能按这个数量和时间留餐？')
+ const edit='<p>用餐日期　'+next+'</p>'+form('publish',hidden('day',next)+('<label for="breakfast-menu">明早吃什么？<textarea id="breakfast-menu" name="menu" rows="3" required maxlength="140" placeholder="例如：小米粥、包子、鸡蛋；6 元；一楼窗口">'+esc(tomorrow?.menu)+'</textarea></label><button type="button" class="alt" id="menu-voice" style="margin:0 0 6px">说菜单</button><small id="menu-voice-status" role="status">可直接输入或粘贴。也可以用手机键盘的麦克风；说完先核对文字。</small>')+input('最多能留几份','capacity','number',tomorrow?.capacity,'required min="1" max="2000"')+input('今晚几点截止','until','time',tomorrow?.cutoff.slice(-5)||'20:00')+input('明早留到几点','hold','time',tomorrow?.hold.slice(-5)||'08:30')+'<small>北京时间。有人报餐后不能再修改。发布后请将群通知发给员工。</small>','发布明早菜单','确认能按这个数量和时间留餐？')
  html+=tomorrow?'<details><summary>修改明早菜单</summary>'+edit+'</details>':'<h2>安排明早的早餐</h2>'+edit
  }
  const shift=await one('SELECT expires FROM shifts WHERE expires>?',Date.now())
- html+='<details><summary>给食堂开通临时权限</summary><p>可核销、查看汇总、登记今天的收摊数据，不能导出历史记录。</p>'+(shift?'<p>当前有效至 '+local(shift.expires).replace('T',' ')+'</p>'+form('stop','','立即停用口令','确认让现有口令失效？'):'')+form('shift','','生成 12 小时口令','生成新口令后旧口令立即失效，继续吗？')+'</details>'
+ html+='<details><summary>食堂同事要代班？</summary><p>可核销、查看汇总、登记今天的收摊数据，不能导出历史记录。</p>'+(shift?'<p>当前有效至 '+local(shift.expires).replace('T',' ')+'</p>'+form('stop','','立即停用口令','确认让现有口令失效？'):'')+form('shift','','生成当班口令','生成新口令后旧口令立即失效，继续吗？')+'</details>'
  const rows=(await q(report+' GROUP BY m.day ORDER BY m.day DESC LIMIT 30').all()).results
  html+='<h2>最近 30 个供餐日</h2>'+link('/admin/export','导出全部日报（CSV）')
  for(const r of rows)html+='<details><summary>'+r.day+'　'+(r.closed?'剩 '+(r.made-r.walk-r.picked)+' 份':r.day>day?'明日预约':r.day===day?'今日供餐':'未收摊')+'</summary><p>'+esc(r.menu)+'</p>'+stats(r)+(r.closed?facts([['临时售出',r.walk],['总制作',r.made],['实际售出',r.walk+r.picked],['未买到人数',r.missed],['最低需求',r.walk+r.picked+r.missed],['浪费成本（元）',r.waste==null?null:r.waste/100],['平均等待（分）',r.wait],['多花工时（分）',r.minutes],['备注',r.note]]):'')+(r.day<=day?link('/admin/kitchen?day='+r.day,'查看或补录'):'')+'</details>'
