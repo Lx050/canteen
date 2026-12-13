@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>园区食堂报餐这件事，怎么办、办成了有啥好处</title>
+<style>
+  :root{
+    --bg:#f7f2e9;
+    --paper:#fffdf8;
+    --ink:#1f1a14;
+    --ink-soft:#4a4237;
+    --line:#e2d6c2;
+    --brand:#b0431f;
+    --brand-deep:#8c3316;
+    --gold:#a8721c;
+    --green:#2f6b3a;
+    --shadow:0 6px 22px rgba(94,70,40,.11);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+
+  html{
+    font-size:26px;
+    -webkit-text-size-adjust:100%;
+  }
+  body{
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Source Han Sans SC",sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.85;
+    letter-spacing:.015em;
+    font-weight:400;
+    -webkit-font-smoothing:antialiased;
+  }
+  .topbar{
+    position:sticky;top:0;z-index:50;
+    background:var(--brand);
+    color:#fff6ea;
+    text-align:center;
+    padding:.62rem 1rem;
+    font-size:.82rem;
+    font-weight:600;
+    letter-spacing:.12em;
+    box-shadow:0 3px 12px rgba(90,40,20,.28);
+  }
+  .wrap{max-width:860px;margin:0 auto;padding:0 1.05rem 3.4rem;}
+
+  /* ===== 头图 ===== */
+  .hero{
+    background:linear-gradient(155deg,#b0431f,#8c3316 68%,#77280f);
+    color:#fff9f0;
+    border-radius:0 0 24px 24px;
+    padding:2.2rem 1.5rem 2rem;
+    margin:0 -1.05rem 2rem;
+    box-shadow:var(--shadow);
+  }
+  .hero .tag{
+    display:inline-block;
+    border:2px solid rgba(255,236,214,.6);
+    border-radius:999px;
+    padding:.1rem .85rem;
+    font-size:.72rem;
+    font-weight:600;
+    letter-spacing:.16em;
+    margin-bottom:.9rem;
+    color:#ffe6cb;
+  }
+  .hero h1{
+    font-size:1.62rem;
+    line-height:1.45;
+    font-weight:800;
+    letter-spacing:0;
+    margin-bottom:.85rem;
+  }
+  .hero p{font-size:.92rem;color:#f7e6d5;line-height:1.8;}
+  .hero .keys{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:1.1rem;}
+  .hero .keys span{
+    background:rgba(255,255,255,.16);
+    border:1px solid rgba(255,236,214,.4);
+    border-radius:10px;
+    padding:.24rem .7rem;
+    font-size:.8rem;
+    font-weight:600;
+  }
+
+  /* ===== 章节 ===== */
+  section{margin-bottom:2.1rem;}
+  .sec-head{display:flex;align-items:center;gap:.7rem;margin-bottom:1rem;}
+  .sec-no{
+    flex:0 0 auto;
+    width:2.1rem;height:2.1rem;
+    border-radius:50%;
+    background:var(--brand);
+    color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-size:1rem;font-weight:800;
+    box-shadow:0 4px 10px rgba(176,67,31,.32);
+  }
+  .sec-head h2{
+    font-size:1.16rem;
+    font-weight:800;
+    line-height:1.45;
+    color:var(--brand-deep);
+    letter-spacing:0;
+  }
+  .card{
+    background:var(--paper);
+    border:2px solid var(--line);
+    border-radius:20px;
+    padding:1.25rem 1.15rem;
+    box-shadow:var(--shadow);
+  }
+  .card + .card{margin-top:1rem;}
+  .card p{font-size:.92rem;margin-bottom:.62rem;}
+  .card p:last-child{margin-bottom:0;}
+  p.lead{font-size:.98rem;font-weight:600;line-height:1.8;}
+  p.note{font-size:.78rem;color:var(--ink-soft);line-height:1.75;}
+  strong{color:var(--brand-deep);font-weight:800;}
+  .quote{
+    border-left:8px solid var(--gold);
+    background:#fbf0da;
+    border-radius:0 12px 12px 0;
+    padding:.9rem 1rem;
+    margin:.9rem 0 0;
+    font-size:.88rem;
+    line-height:1.8;
+    color:#4d3a1c;
+  }
+
+  /* ===== 人物卡（替代表格） ===== */
+  .who{
+    border:2px solid var(--line);
+    border-radius:16px;
+    padding:.9rem 1rem;
+    background:#fffdf8;
+    margin-bottom:.75rem;
+  }
+  .who:last-child{margin-bottom:0;}
+  .who .name{
+    display:inline-block;
+    background:#f6e6da;
+    color:var(--brand-deep);
+    font-weight:800;
+    font-size:.86rem;
+    border-radius:8px;
+    padding:.08rem .55rem;
+    margin-bottom:.42rem;
+  }
+  .who p{font-size:.86rem;margin-bottom:.3rem;line-height:1.75;}
+  .who p:last-child{margin-bottom:0;}
+  .who .lbl{
+    color:var(--ink-soft);
+    font-size:.76rem;
+    font-weight:700;
+    margin-right:.28rem;
+  }
+  .who .want{color:var(--green);font-weight:700;}
+
+  /* ===== 三笔账 ===== */
+  .benefit{
+    border:2px solid var(--line);
+    border-radius:18px;
+    background:var(--paper);
+    padding:1rem 1.05rem;
+    box-shadow:var(--shadow);
+    margin-bottom:.85rem;
+    display:flex;
+    gap:.85rem;
+    align-items:flex-start;
+  }
+  .benefit:last-child{margin-bottom:0;}
+  .benefit .b-icon{
+    flex:0 0 auto;
+    width:2.5rem;height:2.5rem;
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:1.05rem;font-weight:800;
+  }
+  .benefit .b-icon.red{background:#f8e1d5;color:var(--brand);}
+  .benefit .b-icon.gold{background:#f8ebd0;color:var(--gold);}
+  .benefit .b-icon.green{background:#dfeedd;color:var(--green);}
+  .benefit h3{font-size:.94rem;font-weight:800;color:var(--brand-deep);margin-bottom:.28rem;line-height:1.5;}
+  .benefit p{font-size:.82rem;line-height:1.75;color:var(--ink-soft);}
+
+  /* ===== 数字块 ===== */
+  .num-list{display:grid;gap:.7rem;margin-top:.9rem;}
+  .num-box{
+    border-radius:16px;
+    padding:.85rem 1rem;
+    background:#fbf1dc;
+    border:2px solid #ecd7ac;
+    display:flex;
+    align-items:center;
+    gap:.9rem;
+  }
+  .num-box .big{
+    flex:0 0 auto;
+    min-width:3.3rem;
+    font-size:1.22rem;
+    font-weight:900;
+    color:var(--brand);
+    line-height:1.2;
+    letter-spacing:-.01em;
+  }
+  .num-box .big.green{color:var(--green);}
+  .num-box .lbl{font-size:.8rem;color:var(--ink-soft);line-height:1.65;}
+
+  /* ===== 步骤 ===== */
+  .steps{counter-reset:step;list-style:none;}
+  .steps li{
+    position:relative;
+    padding:.85rem .9rem .85rem 2.9rem;
+    border:2px solid var(--line);
+    border-radius:16px;
+    background:var(--paper);
+    margin-bottom:.7rem;
+    font-size:.88rem;
+    line-height:1.75;
+  }
+  .steps li:last-child{margin-bottom:0;}
+  .steps li::before{
+    counter-increment:step;
+    content:counter(step);
+    position:absolute;left:.85rem;top:.9rem;
+    width:1.5rem;height:1.5rem;
+    border-radius:50%;
+    background:var(--brand);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-size:.82rem;font-weight:800;
+  }
+  .steps li b{color:var(--brand-deep);font-weight:800;}
+
+  ul.dots{list-style:none;}
+  ul.dots li{
+    position:relative;
+    padding-left:1.35rem;
+    margin-bottom:.6rem;
+    font-size:.88rem;
+    line-height:1.78;
+  }
+  ul.dots li:last-child{margin-bottom:0;}
+  ul.dots li::before{
+    content:"";
+    position:absolute;left:.15rem;top:.72rem;
+    width:.5rem;height:.5rem;border-radius:50%;
+    background:var(--gold);
+  }
+
+  .badge{
+    display:inline-block;
+    background:#f6e6da;color:var(--brand-deep);
+    border-radius:8px;
+    padding:.04rem .5rem;
+    font-size:.76rem;
+    font-weight:800;
+    margin-right:.3rem;
+    vertical-align:.06rem;
+  }
+  .badge.ok{background:#dfeedd;color:var(--green);}
+  .badge.warn{background:#f8e1d5;color:var(--brand-deep);}
+
+  /* ===== 时间线 ===== */
+  .timeline{list-style:none;}
+  .timeline li{
+    position:relative;
+    padding:0 0 1.1rem 1.6rem;
+    border-left:4px solid #e6d9c3;
+    margin-left:.5rem;
+  }
+  .timeline li::before{
+    content:"";
+    position:absolute;left:-.78rem;top:.3rem;
+    width:1rem;height:1rem;border-radius:50%;
+    background:var(--brand);
+    border:5px solid var(--bg);
+  }
+  .timeline li h3{font-size:.94rem;font-weight:800;color:var(--brand-deep);margin-bottom:.24rem;line-height:1.5;}
+  .timeline li p{font-size:.84rem;color:var(--ink-soft);line-height:1.78;}
+  .timeline li:last-child{padding-bottom:0;}
+
+  /* ===== 指标卡（替代表格） ===== */
+  .metric{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:.7rem;
+    border:2px solid var(--line);
+    border-radius:14px;
+    padding:.68rem .85rem;
+    background:#fffdf8;
+    margin-bottom:.55rem;
+  }
+  .metric:last-child{margin-bottom:0;}
+  .metric .m-left{flex:1 1 auto;}
+  .metric .m-name{font-size:.86rem;font-weight:700;line-height:1.5;}
+  .metric .m-sub{font-size:.72rem;color:var(--ink-soft);line-height:1.5;}
+  .metric .m-target{
+    flex:0 0 auto;
+    font-size:.82rem;font-weight:800;
+    color:var(--brand-deep);
+    background:#f8e9dd;
+    border-radius:10px;
+    padding:.2rem .55rem;
+    text-align:center;
+    line-height:1.45;
+    max-width:45%;
+  }
+  .metric .m-target.green{background:#dfeedd;color:var(--green);}
+
+  .footer{
+    text-align:center;
+    margin-top:2.2rem;
+    padding:1.4rem .4rem 0;
+    border-top:3px dashed var(--line);
+    font-size:.8rem;
+    color:var(--ink-soft);
+    line-height:1.8;
+  }
+  .footer .big-word{
+    font-size:1.06rem;
+    font-weight:900;
+    color:var(--brand-deep);
+    margin-bottom:.55rem;
+    line-height:1.5;
+  }
+
+  @media (max-width:680px){
+    html{font-size:23px;}
+    .hero{padding:1.7rem 1.15rem 1.5rem;}
+    .hero h1{font-size:1.42rem;}
+    .card{padding:1.05rem .95rem;}
+    .sec-head h2{font-size:1.06rem;}
+    .sec-no{width:1.95rem;height:1.95rem;font-size:.92rem;}
+    .metric{flex-direction:column;align-items:flex-start;gap:.35rem;}
+    .metric .m-target{max-width:100%;}
+  }
+  @media (max-width:400px){
+    html{font-size:21px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">园区食堂 · 报餐方案</div>
+
+<div class="wrap">
+
+  <!-- ===== 开头 ===== -->
+  <header class="hero">
+    <span class="tag">内部讨论 · 梳理稿</span>
+    <h1>园区食堂报餐这件事<br>怎么办、办成了有啥好处</h1>
+    <p>说到底就一件事：<strong style="color:#ffe7cd">让食堂提前知道明天有多少人吃饭、都想吃啥</strong>。这事看着不大，可一旦办成——领导有政绩、餐厅少浪费、师傅少挨骂、员工人人吃上热乎饭，几头都满意，没有任何毛病。</p>
+    <div class="keys">
+      <span>节约经费</span>
+      <span>提高效率</span>
+      <span>提升幸福感</span>
+      <span>化解矛盾</span>
+    </div>
+  </header>
+
+  <!-- ===== 一、矛盾 ===== -->
+  <section>
+    <div class="sec-head">
+      <span class="sec-no">一</span>
+      <h2>现在的矛盾，到底出在哪</h2>
+    </div>
+    <div class="card">
+      <p class="lead">这不是食堂一家的事，前后牵扯<strong>四方人</strong>，各家难处还不一样：</p>
+
+      <div class="who" style="margin-top:.8rem;">
+        <span class="name">园区领导</span>
+        <p><span class="lbl">难处</span>饭菜浪费心疼、员工抱怨不断、管理夹在中间受气。</p>
+        <p><span class="lbl">想要</span><span class="want">成本降下来，服务水平提上去，事情办得漂亮。</span></p>
+      </div>
+
+      <div class="who">
+        <span class="name">餐厅经营者</span>
+        <p><span class="lbl">难处</span>客流没准头，备多了赔钱、备少了也赔钱。</p>
+        <p><span class="lbl">想要</span><span class="want">经营稳当，食材不糟蹋，利润有保障。</span></p>
+      </div>
+
+      <div class="who">
+        <span class="name">厨师和灶上师傅</span>
+        <p><span class="lbl">难处</span>做多了是浪费，做少了挨骂拌嘴。</p>
+        <p><span class="lbl">想要</span><span class="want">提前有个准数，干活心里有底。</span></p>
+      </div>
+
+      <div class="who">
+        <span class="name">园区员工</span>
+        <p><span class="lbl">难处</span>去晚了没饭、想吃的没有、排队干等。</p>
+        <p><span class="lbl">想要</span><span class="want">动动手指，就吃上热乎、顺口的饭。</span></p>
+      </div>
+
+      <div class="quote">
+        核心矛盾一句话：<strong>食堂得提前把饭做出来，员工往往临到饭点才知道自己吃不吃。</strong>中间隔着时间差、信息差，把这个信息差补上，问题就解开一大半。
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 二、好处 ===== -->
+  <section>
+    <div class="sec-head">
+      <span class="sec-no">二</span>
+      <h2>办成了，好处一笔一笔算清楚</h2>
+    </div>
+
+    <div class="benefit">
+      <div class="b-icon red">省</div>
+      <div>
+        <h3>第一笔：真金白银省经费</h3>
+        <p>备多少、做多少都有准数，不再大锅饭式地猛做，浪费的食材全是省下来的钱。</p>
+      </div>
+    </div>
+
+    <div class="benefit">
+      <div class="b-icon gold">暖</div>
+      <div>
+        <h3>第二笔：员工吃出幸福感</h3>
+        <p>人人的热乎饭都有着落，想吃啥提前点，不用再跟灶上师傅拌嘴。</p>
+      </div>
+    </div>
+
+    <div class="benefit">
+      <div class="b-icon green">稳</div>
+      <div>
+        <h3>第三笔：管理有抓手、有面子</h3>
+        <p>矛盾化解在前端，节约多少、满意多少，月月都有实打实的数据。</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:1rem;">
+      <p class="lead"><span class="badge">算笔账</span>按园区现在的情况测算（数字为假设，正式落地换成餐厅真实数据）：</p>
+      <div class="num-list">
+        <div class="num-box">
+          <div class="big">20份</div>
+          <div class="lbl">每天早餐白白浪费的份数</div>
+        </div>
+        <div class="num-box">
+          <div class="big">3元</div>
+          <div class="lbl">每份能避免的食材成本</div>
+        </div>
+        <div class="num-box">
+          <div class="big">300天</div>
+          <div class="lbl">一年的供餐天数</div>
+        </div>
+        <div class="num-box">
+          <div class="big">1.8万</div>
+          <div class="lbl">一年早餐倒掉的冤枉钱<br>20份 × 3元 × 300天</div>
+        </div>
+        <div class="num-box">
+          <div class="big">60%</div>
+          <div class="lbl">优化后浪费有望降低的幅度</div>
+        </div>
+        <div class="num-box">
+          <div class="big green">1.08万</div>
+          <div class="lbl">一年仅早餐就能省回的钱，还没算午餐、晚餐</div>
+        </div>
+      </div>
+      <p class="note" style="margin-top:.8rem;">最终净收益要扣除服务费、新增人工等成本。但哪怕只兑现一半，也是肉眼可见的一笔钱。</p>
+    </div>
+
+    <div class="card">
+      <p class="lead"><span class="badge ok">幸福感</span>这是樊总专门点的题，落在几件小事上：</p>
+      <ul class="dots" style="margin-top:.7rem;">
+        <li>提前报了餐，食堂按数做，<strong>人人到点都有热乎饭吃</strong>，不再跑一趟扑个空；</li>
+        <li>米饭、面条、饺子、包子，想吃啥提前点，<strong>食堂照着备料</strong>，口味对路；</li>
+        <li>师傅不用再为“做多做少”挨埋怨，员工也不用跟灶上拌嘴，<strong>饭桌上的火气自然消</strong>；</li>
+        <li>等餐时间短、取餐有准谱，吃饭从“碰运气”变成“有依靠”。</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <p class="lead"><span class="badge">管理账</span>对园区和领导来说，这也是件出彩的事：</p>
+      <ul class="dots" style="margin-top:.7rem;">
+        <li>员工和餐厅的矛盾化解在前端，<strong>不用领导天天断官司</strong>；</li>
+        <li>数据月月都有，省了多少、满意度涨多少，汇报时拿得出硬数字；</li>
+        <li>办成了就是园区服务的<strong>样板案例</strong>，社区、其他园区都能接着推，面子里子都有。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== 三、第一步 ===== -->
+  <section>
+    <div class="sec-head">
+      <span class="sec-no">三</span>
+      <h2>第一步先干啥：把“人数”弄准</h2>
+    </div>
+    <div class="card">
+      <p class="lead">别一上来就想着搞大系统、上 AI。<strong>第一步只盯一件事：每天到底有多少人吃饭。</strong></p>
+      <ul class="dots" style="margin-top:.7rem;">
+        <li>先扎扎实实跑一个月，天天记、天天采，攒下最原始的报餐和用餐数据；</li>
+        <li>数据有了，后面系统迭代、需求预测才有底子；没数据，再好的算法也是空中楼阁；</li>
+        <li>人数解决了再谈菜品偏好、再谈智能预测，<strong>一步一步来，反而最快</strong>。</li>
+      </ul>
+      <div class="quote">
+        先有一个月的真实数据，再谈一年的系统建设——这一步省不得，也急不得。
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 四、怎么干 ===== -->
+  <section>
+    <div class="sec-head">
+      <span class="sec-no">四</span>
+      <h2>具体怎么干：越简单，越管用</h2>
+    </div>
+
+    <div class="card">
+      <p class="lead"><span class="badge ok">推荐起步</span>企业微信建群 ＋ 菜单表单，当天就能跑起来：</p>
+      <ol class="steps" style="margin-top:.9rem;">
+        <li><b>餐饮公司注册一个企业微信</b>，所有吃饭的人都进群。个人微信号搞机器人容易被封号，企业微信正规、稳当。</li>
+        <li><b>每天下午食堂把第二天菜单发成群里的表单</b>：早餐选牛奶鸡蛋还是稀饭包子，午餐选米饭、面条还是饺子，点一下、提交就行。</li>
+        <li><b>后台自动汇总出数</b>：明天 20 人吃米饭、20 人吃饺子、50 人吃面条；早餐牛奶面包 10 人、稀饭馒头 50 人。厨师照着这张表备料，清清楚楚。</li>
+        <li><b>员工不用下载 App、不用办银行卡、不用添硬件</b>，手里的手机就是终端，扫码进群、点一下完事。</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <p class="lead"><span class="badge">第二步再说</span>想再省事，群里加个“小厨”机器人：</p>
+      <p style="margin-top:.5rem;">员工群里喊一声：“@小厨，明天早餐一份，中午吃面。”机器人自动登记、自动统计，谁没报它还会催一遍，回一句“小厨收到”。</p>
+      <p class="note" style="margin-top:.6rem;">这是等群跑顺之后的事，第一阶段不着急开发——一个“吃不吃”的问题，点按钮永远比打字省事。</p>
+    </div>
+
+    <div class="card">
+      <p class="lead"><span class="badge warn">规矩讲在前</span>报餐规则，提前跟员工说透亮：</p>
+      <ul class="dots" style="margin-top:.7rem;">
+        <li>当天没报的，第二天食堂没法预留，<strong>想吃热乎饭，每天动手点一下</strong>，没报就别回头抱怨；</li>
+        <li>但也不一刀切：报了 100 人、结果来了 105 人，<strong>多出 5 个人的饭一定留得出</strong>，备一点机动量兜底；</li>
+        <li>说白了这不是什么高深 AI 难题，<strong>本质就是统计问题、数学问题</strong>，一个群、一张表，就解决八成的事。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== 五、招行教训 ===== -->
+  <section>
+    <div class="sec-head">
+      <span class="sec-no">五</span>
+      <h2>招商银行那个套路，不能再走</h2>
+    </div>
+    <div class="card">
+      <p class="lead">之前招商银行来谈过：系统免费给升级，点进去什么数据都能看，听着挺好。结果人家提了条件——<strong>每个人都得办一张他们的银行卡</strong>。</p>
+      <ul class="dots" style="margin-top:.7rem;">
+        <li>饭还没吃上，先逼着办卡，员工心里反感，事情立马变味；</li>
+        <li>现在这套办法：<strong>不绑卡、不装设备、不收集乱七八糟的信息</strong>，扫码进群、点一下完事；</li>
+        <li>把办卡、添硬件省下的钱和精力，全变成实在的饭菜质量，这才是正经事。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== 六、预制餐 ===== -->
+  <section>
+    <div class="sec-head">
+      <span class="sec-no">六</span>
+      <h2>还有个备选：预制餐，往后再看</h2>
+    </div>
+    <div class="card">
+      <p class="lead">AI 之外也不是没别的路子，<strong>预制餐</strong>值得留个心眼：</p>
+      <ul class="dots" style="margin-top:.7rem;">
+        <li>预制餐都是独立包装，放得住，谁要吃，<strong>3 分钟内热好出餐</strong>，不用久等；</li>
+        <li>比如 80 个菜、每个菜配 6 份，丰俭由人，不走临街门面，是电商式的配套供餐；</li>
+        <li>机关单位食堂也有这么做的，社会生活方方面面都能接上。</li>
+      </ul>
+      <div class="quote">
+        但预制餐的数据来源、员工口味接受度都得再摸，<strong>先不急</strong>。等人数统计跑顺了，作为二期方案再认真评估。
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 七、30天 ===== -->
+  <section>
+    <div class="sec-head">
+      <span class="sec-no">七</span>
+      <h2>30 天怎么落地：一周一个台阶</h2>
+    </div>
+    <div class="card">
+      <ul class="timeline">
+        <li>
+          <h3>第一周：摸清现状，建立对照</h3>
+          <p>经营方式照旧，每天记清楚：备了多少份、卖了多少份、剩多少、几个人没吃上、主要浪费哪些东西、补做一批要多久。</p>
+        </li>
+        <li>
+          <h3>第二周：后厨先调，员工零操作</h3>
+          <p>先不打扰员工，餐厅按历史客流、企业放假加班情况，分批制作、动态补餐，看光调厨房节奏能省多少。</p>
+        </li>
+        <li>
+          <h3>第三至四周：建群上表单，跑通全流程</h3>
+          <p>企业微信群搭起来、菜单表单发出去，完整跑通“发菜单 → 员工报餐 → 后台汇总 → 按数备餐 → 餐后复盘”。</p>
+        </li>
+        <li>
+          <h3>一个月后：拿数据说话</h3>
+          <p>浪费降了多少、缺餐还有没有、满意度涨了多少，全部用数字交账，再决定二期怎么迭代。</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== 八、验收 ===== -->
+  <section>
+    <div class="sec-head">
+      <span class="sec-no">八</span>
+      <h2>怎么算成功：把“感觉好”变成“量得出”</h2>
+    </div>
+    <div class="card">
+      <p class="lead">“节约、效率、幸福感”不能只挂嘴上，得定成硬指标（下为建议目标，不是实验结果）：</p>
+      <div style="margin-top:.85rem;">
+        <div class="metric">
+          <div class="m-left"><div class="m-name">经济效益</div><div class="m-sub">每百人浪费的成本</div></div>
+          <div class="m-target">下降 30% 以上</div>
+        </div>
+        <div class="metric">
+          <div class="m-left"><div class="m-name">服务保障</div><div class="m-sub">有效预约兑现率</div></div>
+          <div class="m-target">99% 以上</div>
+        </div>
+        <div class="metric">
+          <div class="m-left"><div class="m-name">用餐体验</div><div class="m-sub">缺餐率</div></div>
+          <div class="m-target">不高于试点前</div>
+        </div>
+        <div class="metric">
+          <div class="m-left"><div class="m-name">时间效率</div><div class="m-sub">平均等餐时间</div></div>
+          <div class="m-target">不高于试点前</div>
+        </div>
+        <div class="metric">
+          <div class="m-left"><div class="m-name">员工感受</div><div class="m-sub">用餐满意度</div></div>
+          <div class="m-target green">实打实往上走</div>
+        </div>
+        <div class="metric">
+          <div class="m-left"><div class="m-name">管理成本</div><div class="m-sub">每天新增的管理时间</div></div>
+          <div class="m-target">10 分钟以内</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 九、生意 ===== -->
+  <section>
+    <div class="sec-head">
+      <span class="sec-no">九</span>
+      <h2>往后看：这能做成一门正经生意</h2>
+    </div>
+    <div class="card">
+      <ul class="dots">
+        <li>这套方法包装好，<strong>一年收几百块服务费</strong>，企业都承受得起——问题真解决了，这钱花得值；</li>
+        <li>先在咱这个园区做成<strong>样板案例</strong>，再往工业园区、机关单位、学校、医院、工厂食堂推，客户面很宽；</li>
+        <li>客户愿意掏钱买的，从来不是软件本身，而是<strong>一年省多少钱、少多少麻烦、员工说不说好</strong>；</li>
+        <li>办公室一根网线、一台电脑就能投产，把学到的东西真正转化成生产力——<strong>一切为人服务，这才是根本</strong>。</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="footer">
+    <p class="big-word">对实际结果负责，不搞花架子</p>
+    <p>一个月后，哪怕没用任何花哨系统，只要食堂每天记几个数、调一调出餐节奏，浪费真少了、员工真吃上热乎饭了，这事儿就算成了。反过来，系统再漂亮，饭菜照样倒、矛盾照样有，那就是失败。</p>
+  </div>
+
+</div>
+</body>
+</html>
